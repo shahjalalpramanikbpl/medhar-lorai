@@ -965,14 +965,47 @@ const CENTRAL_BANK_CHUNK_SIZE=80;
 const centralBankPath=id=>'publicQuestionBank/'+encodeURIComponent(id);
 async function publicFirestoreGet(path){
  const url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cloudConfig.projectId)+'/databases/(default)/documents/'+path;
- const res=await fetch(url);const data=await res.json();if(!res.ok)throw Error(data.error?.message||'PUBLIC_BANK_READ_FAILED');return data;
+ const res=await fetch(url,{cache:'no-store'});const data=await res.json();if(!res.ok)throw Error(data.error?.message||'PUBLIC_BANK_READ_FAILED');return data;
 }
 
+let remoteAppControlLoading=false;
 async function applyRemoteAppControl(){
- try{const d=await publicFirestoreGet('appConfig/control'),f=d.fields||{};
-  if(f.noticeEnabled?.booleanValue===true&&String(f.noticeText?.stringValue||'').trim()){let n=document.getElementById('remoteAppNotice');if(!n){n=document.createElement('div');n.id='remoteAppNotice';n.style.cssText='position:relative;z-index:1000;margin:0 auto 12px;max-width:780px;padding:12px 15px;border-radius:12px;background:#f5d58b;color:#26364a;font-weight:750;line-height:1.5;box-shadow:0 5px 18px #0005';document.body.prepend(n)}n.textContent='📢 '+f.noticeText.stringValue;}
-  if(f.maintenanceEnabled?.booleanValue===true){const cover=document.createElement('div');cover.id='remoteMaintenanceCover';cover.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#07162e,#183b5b);color:#fff;text-align:center';const msg=String(f.maintenanceText?.stringValue||'অ্যাপটি উন্নত করার কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।');const box=document.createElement('div');box.style.cssText='max-width:520px;background:#102945;border:1px solid #d8b96e;border-radius:22px;padding:28px;box-shadow:0 18px 50px #0008';const h=document.createElement('h2');h.textContent='সাময়িক রক্ষণাবেক্ষণ';const p=document.createElement('p');p.style.lineHeight='1.8';p.textContent=msg;const icon=document.createElement('div');icon.style.fontSize='48px';icon.textContent='🛠️';const foot=document.createElement('small');foot.textContent='Battle of Brains · মেধার লড়াই';box.append(icon,h,p,foot);cover.append(box);document.body.append(cover);}
- }catch(e){/* Remote control is optional; offline users continue normally. */}
+ if(!cloudReady||remoteAppControlLoading||document.visibilityState==='hidden')return;
+ remoteAppControlLoading=true;
+ try{
+  const d=await publicFirestoreGet('appConfig/control'),f=d.fields||{};
+  const noticeEnabled=f.noticeEnabled?.booleanValue===true;
+  const noticeText=String(f.noticeText?.stringValue||'').trim();
+  let notice=document.getElementById('remoteAppNotice');
+  if(noticeEnabled&&noticeText){
+   if(!notice){
+    notice=document.createElement('section');notice.id='remoteAppNotice';notice.className='notice';
+    notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
+    notice.style.cssText='position:relative;z-index:5;margin:0 auto 14px;max-width:780px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff0b8,#f5d58b);border:1px solid #e8bd58;border-left:5px solid #d18a19;color:#26364a;font-weight:800;line-height:1.65;box-shadow:0 7px 20px #0004;white-space:pre-wrap';
+    const wrap=document.querySelector('main.wrap'),home=document.getElementById('home');
+    if(wrap)wrap.insertBefore(notice,home||wrap.firstChild);
+    else document.body.insertBefore(notice,document.body.firstChild);
+   }
+   notice.textContent='📢 গুরুত্বপূর্ণ নোটিশ\n'+noticeText;
+  }else if(notice){notice.remove();}
+  const maintenanceEnabled=f.maintenanceEnabled?.booleanValue===true;
+  let cover=document.getElementById('remoteMaintenanceCover');
+  if(maintenanceEnabled){
+   if(!cover){
+    cover=document.createElement('div');cover.id='remoteMaintenanceCover';
+    cover.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#07162e,#183b5b);color:#fff;text-align:center';
+    const box=document.createElement('div');box.id='remoteMaintenanceBox';box.style.cssText='width:100%;max-width:520px;background:#102945;border:1px solid #d8b96e;border-radius:22px;padding:28px;box-shadow:0 18px 50px #0008';
+    const icon=document.createElement('div');icon.style.fontSize='48px';icon.textContent='🛠️';
+    const h=document.createElement('h2');h.textContent='সাময়িক রক্ষণাবেক্ষণ';
+    const p=document.createElement('p');p.id='remoteMaintenanceMessage';p.style.lineHeight='1.8';
+    const foot=document.createElement('small');foot.textContent='Battle of Brains · মেধার লড়াই';
+    box.append(icon,h,p,foot);cover.append(box);document.body.append(cover);
+   }
+   const p=document.getElementById('remoteMaintenanceMessage');
+   if(p)p.textContent=String(f.maintenanceText?.stringValue||'অ্যাপটি উন্নত করার কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।');
+  }else if(cover){cover.remove();}
+ }catch(e){console.warn('Remote app control could not refresh:',e);}
+ finally{remoteAppControlLoading=false;}
 }
 
 async function loadCentralQuestionBank(showStatus=false){
@@ -1124,6 +1157,8 @@ async function showCloudLeaderboard(){
 }
 syncAdminButton();
 applyRemoteAppControl();
+setInterval(applyRemoteAppControl,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')applyRemoteAppControl();});
  if(cloudSession?.uid){trackRegisteredAccount().catch(()=>{});startPresence();}
 trackAppInstall().catch(()=>{});
 wireCloudQuestionBackup();
