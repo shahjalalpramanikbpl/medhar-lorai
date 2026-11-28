@@ -35,6 +35,8 @@ async function authLogin(){
  }catch(e){session=null;sessionStorage.removeItem('ml_admin_session');showLogin('লগইন ব্যর্থ: '+e.message)}
  finally{$('loginBtn').disabled=false}
 }
+window.addEventListener('error',e=>{const box=$('loginStatus');if(box)box.textContent='JavaScript ত্রুটি: '+(e.message||'অজানা ত্রুটি')});
+$('loginBtn').type='button';$('loginBtn').addEventListener('click',e=>{e.preventDefault();authLogin()});$('password').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authLogin()}});
 async function token(){
  if(!session)throw Error('সেশন নেই');
  if(session.expiresAt>Date.now()+60000)return session.idToken;
@@ -209,7 +211,7 @@ async function loadDashboard(){
   $('dashStatus').textContent='সফলভাবে তথ্য আনা হয়েছে। অনলাইন গণনা ২ মিনিটের heartbeat ধরে করা হয়েছে।';
  }catch(e){$('dashStatus').textContent='তথ্য আনা যায়নি: '+e.message+' — Firestore Rules/অ্যাডমিন অনুমতি যাচাই প্রয়োজন।'}
 }
-$('loginBtn').onclick=authLogin;$('password').addEventListener('keydown',e=>{if(e.key==='Enter')authLogin()});$('refresh').onclick=loadDashboard;
+$('refresh').onclick=loadDashboard;
 $('logout').onclick=()=>{session=null;sessionStorage.removeItem('ml_admin_session');showLogin('নিরাপদভাবে লগআউট করা হয়েছে।')};
 try{const saved=JSON.parse(sessionStorage.getItem('ml_admin_session')||'null');if(saved?.uid===OWNER_UID&&saved?.idToken&&saved.expiresAt>Date.now()){session=saved;showDash();loadDashboard();refreshVersions().catch(e=>$('bankStatus').textContent='ব্যাকআপ তালিকা লোড হয়নি: '+e.message)}else showLogin()}catch(e){showLogin()}
 </script></body></html>
