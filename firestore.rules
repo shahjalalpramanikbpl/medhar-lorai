@@ -76,7 +76,7 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null
         && request.auth.uid == 'TIEU9BdlVFcj2LzwoGKI2BOd2tR2';
     }
-\n    match /publicQuestionBank/{documentId} {
+    match /publicQuestionBank/{documentId} {
       // Everyone can read published quiz questions. Only the configured owner UID can publish.
       // Replace the placeholder with the owner's Firebase Authentication UID before publishing.
       allow read: if true;
