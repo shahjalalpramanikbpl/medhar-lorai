@@ -83,17 +83,24 @@ async function loadQBank(){
   const meta=await db('publicQuestionBank/meta',true),f=meta.fields||{};
   if(f.format?.stringValue!=='medhar-lorai-central-bank-v1')throw Error('কেন্দ্রীয় প্রশ্নব্যাংকের format মেলেনি।');
   const count=Number(f.count?.integerValue||0),chunks=Number(f.chunks?.integerValue||0);
-  if(!count||count>2000||chunks!==Math.ceil(count/QB_SIZE)||chunks>25)throw Error('প্রশ্নব্যাংকের মেটাডেটা অসম্পূর্ণ।');
+  if(!count||count>5000||chunks!==Math.ceil(count/QB_SIZE)||chunks>63)throw Error('প্রশ্নব্যাংকের মেটাডেটা অসম্পূর্ণ: '+count+' প্রশ্ন, '+chunks+' chunk।');
   const bank=[];
   for(let i=0;i<chunks;i++){
-   const d=await db('publicQuestionBank/chunk_'+String(i).padStart(3,'0'),true);
-   const payload=d.fields?.payload?.stringValue;if(typeof payload!=='string')throw Error('Chunk '+i+' পাওয়া যায়নি।');
-   const part=JSON.parse(payload);if(!Array.isArray(part))throw Error('Chunk '+i+' ভুল ফরম্যাটে আছে।');bank.push(...part);
+   let d;try{d=await db('publicQuestionBank/chunk_'+String(i).padStart(3,'0'),true)}catch(err){throw Error('Chunk '+(i+1)+' আনতে ব্যর্থ: '+err.message)}
+   const payload=d.fields?.payload?.stringValue;if(typeof payload!=='string')throw Error('Chunk '+(i+1)+'-এ payload পাওয়া যায়নি।');
+   let part;try{part=JSON.parse(payload)}catch(err){throw Error('Chunk '+(i+1)+'-এর JSON ভুল: '+err.message)}
+   if(!Array.isArray(part))throw Error('Chunk '+(i+1)+'-এর ডেটা array নয়।');
+   bank.push(...part);
   }
-  if(bank.length!==count)throw Error('প্রশ্নসংখ্যা মেটাডেটার সঙ্গে মেলেনি।');
-  qBank=validateQBank(bank.map(q=>({...q,d:['সহজ','মাঝারি','কঠিন'].includes(q.d)?q.d:'সহজ'}))).map(q=>({...q,id:String(q.id||('admin_'+crypto.randomUUID()))}));
+  if(bank.length!==count)throw Error('প্রশ্নসংখ্যা মেলেনি: পাওয়া '+bank.length+', meta-তে '+count+'।');
+  // Preserve the live source faithfully. Do not block backup/export because of legacy duplicate records.
+  for(let i=0;i<bank.length;i++){
+   const q=bank[i];
+   if(!q||typeof q.c!=='string'||typeof q.q!=='string'||!Array.isArray(q.o)||q.o.length!==4||![0,1,2,3].includes(Number(q.a)))throw Error('প্রশ্ন '+(i+1)+'-এর গঠন অসম্পূর্ণ।');
+  }
+  qBank=bank.map(q=>({...q,d:['সহজ','মাঝারি','কঠিন'].includes(q.d)?q.d:'সহজ',id:String(q.id||('admin_'+crypto.randomUUID()))}));
   qBankOriginal=JSON.parse(JSON.stringify(qBank));qDirty=false;qPage=0;
-  $('bankStatus').textContent='লাইভ প্রশ্নব্যাংক লোড হয়েছে। '+bn(count)+'টি প্রশ্ন সম্পাদনার জন্য প্রস্তুত।';
+  $('bankStatus').textContent='লাইভ প্রশ্নব্যাংক লোড হয়েছে। '+bn(count)+'টি প্রশ্ন সম্পাদনা/রপ্তানির জন্য প্রস্তুত।';
   qBankStats();renderQBank();renderSubjectSummary(qBank);
  }catch(e){$('bankStatus').textContent='লোড ব্যর্থ: '+e.message}
 }
