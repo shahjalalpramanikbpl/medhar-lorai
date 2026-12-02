@@ -29,7 +29,7 @@ const checks = [
   ['hero spark animation uses moving spark elements without orbit rings', html.includes('brainSparkTravelA') && html.includes('brainSparkTravelE') && !html.includes('hero-brain-orbit') && !html.includes('hero-trophy-orbit')],
   ['trophy has its own-axis rotation animation', html.includes('hero-trophy-spin') && html.includes('trophyOwnAxisSpin') && html.includes('rotateY(360deg)')],
   ['quiz screen has working in-app return', html.includes('id="quizBackHome"') && html.includes("$('quizBackHome').onclick=")],
-  ['footer version is generated from Gradle metadata', html.includes('src="app-version.js"') && html.includes('id="appVersionLabel"') && gradle.includes('generateAppVersionAsset') && gradle.includes('val releaseName = android.defaultConfig.versionName')],
+  ['footer version is generated from Gradle metadata', html.includes('src="app-version.js"') && html.includes('id="appVersionLabel"') && gradle.includes('generateAppVersionAsset') && gradle.includes('val releaseName = android.defaultConfig.versionName') && gradle.includes("target.writeText(\"window.ML_APP_VERSION = '${releaseName}';\\n\")")],
   ['stale hardcoded footer version removed', !html.includes('সংস্করণ ২.৪')],
   ['approved commit build trigger', workflow.includes("startsWith(github.event.head_commit.message, 'BUILD:')") && workflow.includes(':assembleRelease')]
 ];
