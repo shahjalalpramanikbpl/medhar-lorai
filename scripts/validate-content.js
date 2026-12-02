@@ -5,6 +5,7 @@ const vm = require("node:vm");
 const source = fs.readFileSync("app/src/main/assets/content-bank.js", "utf8");
 const window = {};
 vm.runInNewContext(source, { window });
+vm.runInNewContext(fs.readFileSync("app/src/main/assets/knowledge-facts-supplement.js", "utf8"), { window });
 const bank = window.ML_CONTENT;
 if (!bank || !Array.isArray(bank.questions) || !Array.isArray(bank.facts)) throw new Error("ML_CONTENT export or arrays are missing.");
 const normalize = (v) => String(v ?? "").normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("bn");
@@ -47,6 +48,7 @@ const sandbox = {
   localStorage: { getItem() { return null; }, setItem() {} }
 };
 vm.runInNewContext(fs.readFileSync("app/src/main/assets/content-bank.js", "utf8"), sandbox);
+vm.runInNewContext(fs.readFileSync("app/src/main/assets/knowledge-facts-supplement.js", "utf8"), sandbox);
 vm.runInNewContext(fs.readFileSync("app/src/main/assets/math-levels.js", "utf8"), sandbox);
 const jobSource = fs.readFileSync("app/src/main/assets/job-prep-suite.js", "utf8").replace("window.openJobPrep=()=>", "window.__pickJobPrepQuestions=pickQuestions;window.openJobPrep=()=>");
 vm.runInNewContext(jobSource, sandbox);
