@@ -46,7 +46,9 @@ class MainActivity : Activity() {
         private const val REQUEST_SAVE_BACKUP = 4101
         private const val REQUEST_OPEN_BACKUP = 4102
 
-        // Google demo ad units are intentionally used until the test build is verified.
+        // Show the SJP PLAY house ad in reserved ad placements until AdMob approval.
+        // Switch off only after the live AdMob account/app is approved and QA is complete.
+        private const val USE_HOUSE_ADS = true
         private const val USE_TEST_AD_UNITS = true
         private const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
         private const val TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
@@ -116,6 +118,101 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    // House ad uses the same reserved banner/native placement, but is clearly labelled
+    // as an SJP Technologies promotion and is not disguised as a Google ad.
+    private fun showHouseAd(slot: String) {
+        runOnUiThread {
+            destroyAdViews()
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(if (slot == "native") 104 else 82)
+                setPadding(dp(12), dp(9), dp(12), dp(9))
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(58, 17, 55), Color.rgb(137, 22, 83), Color.rgb(194, 29, 96))
+                ).apply {
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), Color.rgb(238, 151, 185))
+                }
+            }
+
+            val icon = TextView(this).apply {
+                text = "▶"
+                textSize = 24f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(Color.rgb(205, 38, 105))
+                    setStroke(dp(2), Color.rgb(255, 226, 239))
+                }
+            }
+            card.addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)))
+
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), 0, dp(8), 0)
+            }
+            val label = TextView(this).apply {
+                text = "বিজ্ঞাপন · SJP TECHNOLOGIES"
+                textSize = 9f
+                setTextColor(Color.rgb(255, 224, 160))
+            }
+            val headline = TextView(this).apply {
+                text = "SJP PLAY — বিনোদনের নতুন ঠিকানা"
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(2), 0, dp(2))
+            }
+            val body = TextView(this).apply {
+                text = "খেলা, অনুমোদিত হাইলাইটস, বাংলা নাটক ও বিনোদন"
+                textSize = 10f
+                setTextColor(Color.rgb(255, 232, 242))
+                maxLines = 2
+            }
+            copy.addView(label)
+            copy.addView(headline)
+            copy.addView(body)
+            card.addView(copy, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            val cta = Button(this).apply {
+                text = "জানুন"
+                textSize = 11f
+                isAllCaps = false
+                setTextColor(Color.rgb(105, 19, 62))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(9).toFloat()
+                    setColor(Color.WHITE)
+                }
+                setPadding(dp(9), dp(4), dp(9), dp(4))
+            }
+            card.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(42)))
+
+            val openPromo = {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sjp-technologies.github.io/#sjp-play-promo")))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "লিংকটি খোলা যায়নি", Toast.LENGTH_SHORT).show()
+                }
+            }
+            card.setOnClickListener { openPromo() }
+            cta.setOnClickListener { openPromo() }
+
+            adContainer.addView(
+                card,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+            adContainer.visibility = View.VISIBLE
+        }
+    }
+
     private fun bannerUnitId(screen: String): String =
         if (USE_TEST_AD_UNITS) TEST_BANNER_ID
         else if (screen == "result") LIVE_BANNER_RESULT else LIVE_BANNER_HOME
@@ -124,6 +221,10 @@ class MainActivity : Activity() {
         runOnUiThread {
             destroyAdViews()
             if (screen != "home" && screen != "result") return@runOnUiThread
+            if (USE_HOUSE_ADS) {
+                showHouseAd(screen)
+                return@runOnUiThread
+            }
 
             val adView = AdView(this).apply {
                 adUnitId = bannerUnitId(screen)
@@ -170,6 +271,7 @@ class MainActivity : Activity() {
     }
 
     private fun loadInterstitial() {
+        if (USE_HOUSE_ADS) return // No house interstitials; never interrupt a quiz with our own promotion.
         val unitId = if (USE_TEST_AD_UNITS) TEST_INTERSTITIAL_ID else LIVE_INTERSTITIAL
         InterstitialAd.load(
             this,
@@ -189,6 +291,7 @@ class MainActivity : Activity() {
     // Called only after a module's complete question level/test is finished.
     // Each module keeps its own completion counter; ads never interrupt questions.
     private fun onQuizLevelCompleted(moduleId: String) {
+        if (USE_HOUSE_ADS) return
         val safeModule = moduleId.replace(Regex("[^A-Za-z0-9_-]"), "_")
         val prefs = getSharedPreferences("admob_frequency", MODE_PRIVATE)
         val key = "completed_levels_$safeModule"
@@ -215,6 +318,10 @@ class MainActivity : Activity() {
     }
 
     private fun showNativeAd() {
+        if (USE_HOUSE_ADS) {
+            showHouseAd("native")
+            return
+        }
         runOnUiThread {
             destroyAdViews()
             val unitId = if (USE_TEST_AD_UNITS) TEST_NATIVE_ID else LIVE_NATIVE
