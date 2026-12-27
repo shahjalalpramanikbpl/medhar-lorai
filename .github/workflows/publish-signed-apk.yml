@@ -1,37 +1,48 @@
 name: Publish signed APK
+
 on:
-  push:
-    paths:
-      - .github/workflows/publish-signed-apk.yml
-    branches:
-      - main
+  workflow_run:
+    workflows: ["Android signed release APK"]
+    types: [completed]
+
 permissions:
   contents: write
   actions: read
+
 jobs:
   publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_commit.message, 'BUILD:')
     runs-on: ubuntu-latest
     steps:
-      - name: Download verified 3.3.2 build artifact
+      - name: Download APK artifact from the completed build
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/17623128540/zip" \
-            -o release-artifact.zip
+          ARTIFACT_ID="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="medhar-lorai-signed-release-apk" and .expired==false) | .id' | head -n 1)"
+          test -n "$ARTIFACT_ID"
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT_ID/zip" > release-artifact.zip
           mkdir extracted
           unzip -q release-artifact.zip -d extracted
           APK="$(find extracted -type f -name '*.apk' | head -n 1)"
           test -n "$APK"
-          cp "$APK" medhar-lorai-3.3.2.apk
-          file medhar-lorai-3.3.2.apk
-          sha256sum medhar-lorai-3.3.2.apk
-      - name: Publish public GitHub release
+          cp "$APK" medhar-lorai.apk
+          sha256sum medhar-lorai.apk
+      - name: Publish versioned GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          gh release create app-v3.3.2 medhar-lorai-3.3.2.apk \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "মেধার লড়াই 3.3.2" \
-            --notes "Signed Android release APK for মেধার লড়াই (Battle of Brains), version 3.3.2. Package: com.medhar.lorai."
+          set -euo pipefail
+          VERSION="$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d '"' -f 2)"
+          CODE="$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | awk '{print $3}')"
+          TAG="app-v$VERSION"
+          mv medhar-lorai.apk "medhar-lorai-$VERSION.apk"
+          gh release create "$TAG" "medhar-lorai-$VERSION.apk" \
+            --repo "$REPO" \
+            --title "মেধার লড়াই $VERSION" \
+            --notes "Signed Android release APK for মেধার লড়াই (Battle of Brains), version $VERSION (versionCode $CODE). Package: com.medhar.lorai."
