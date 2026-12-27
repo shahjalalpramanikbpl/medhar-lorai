@@ -512,3 +512,5 @@ class MainActivity : Activity() {
         else super.onBackPressed()
     }
 }
+
+// Trigger signed 3.3.3 release after publisher workflow fix.
