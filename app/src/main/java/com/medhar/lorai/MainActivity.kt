@@ -46,7 +46,7 @@ class MainActivity : Activity() {
         private const val REQUEST_SAVE_BACKUP = 4101
         private const val REQUEST_OPEN_BACKUP = 4102
 
-        // Show the SJP PLAY house ad in reserved ad placements until AdMob approval.
+        // Show the SJP Entertainment house ad in reserved ad placements until AdMob approval.
         // Switch off only after the live AdMob account/app is approved and QA is complete.
         private const val USE_HOUSE_ADS = true
         private const val USE_TEST_AD_UNITS = true
