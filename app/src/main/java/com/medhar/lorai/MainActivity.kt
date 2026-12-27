@@ -69,6 +69,7 @@ class MainActivity : Activity() {
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppUpdateChecker.check(this, "medhar_lorai")
 
         rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
