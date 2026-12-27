@@ -122,6 +122,7 @@ class MainActivity : Activity() {
         }
     }
 
+    // FCM: each installed app variant subscribes only to its own notification topic.
     private fun configurePushNotifications() {
         val topic = "app_" + packageName.replace('.', '_')
         com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic(topic)
