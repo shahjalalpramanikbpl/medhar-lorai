@@ -48,6 +48,7 @@ class MainActivity : Activity() {
 
         // Show the SJP Entertainment house ad in reserved ad placements until AdMob approval.
         // Switch off only after the live AdMob account/app is approved and QA is complete.
+        // SJP Entertainment download actions are part of this native house-ad card.
         private const val USE_HOUSE_ADS = true
         private const val USE_TEST_AD_UNITS = true
         private const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
