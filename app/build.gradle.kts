@@ -11,8 +11,8 @@ android {
         applicationId = "com.medhar.lorai"
         minSdk = 23
         targetSdk = 35
-        versionCode = 26
-        versionName = "3.3.2"
+        versionCode = 27
+        versionName = "3.3.3"
     }
 
     signingConfigs {
@@ -56,7 +56,7 @@ val generateAppVersionAsset by tasks.registering {
     doLast {
         val target = outputFile.get().asFile
         target.parentFile.mkdirs()
-        target.writeText("window.ML_APP_VERSION = '${releaseName}';\n")
+        target.writeText("window.ML_APP_VERSION = '${releaseName}';\\n")
     }
 }
 tasks.named("preBuild").configure {
