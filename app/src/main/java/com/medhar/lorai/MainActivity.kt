@@ -70,6 +70,7 @@ class MainActivity : Activity() {
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configurePushNotifications()
         AppUpdateChecker.check(this, "medhar_lorai")
 
         rootLayout = LinearLayout(this).apply {
@@ -118,6 +119,17 @@ class MainActivity : Activity() {
             webView.loadUrl("file:///android_asset/index.html")
         } else {
             webView.restoreState(savedInstanceState)
+        }
+    }
+
+    private fun configurePushNotifications() {
+        val topic = "app_" + packageName.replace('.', '_')
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic(topic)
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            !packageName.contains(".tv.") &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9001)
         }
     }
 
