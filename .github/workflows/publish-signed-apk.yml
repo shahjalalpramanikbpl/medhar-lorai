@@ -16,6 +16,10 @@ jobs:
       startsWith(github.event.workflow_run.head_commit.message, 'BUILD:')
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout source for version metadata
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Download APK artifact from the completed build
         env:
           GH_TOKEN: ${{ github.token }}
