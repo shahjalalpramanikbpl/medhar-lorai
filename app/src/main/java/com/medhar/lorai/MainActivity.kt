@@ -32,6 +32,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import org.json.JSONObject
 
 class MainActivity : Activity() {
+    // BUILD: activate centralized update-check rollout 3.3.4
 
     private lateinit var webView: WebView
     private lateinit var rootLayout: LinearLayout
