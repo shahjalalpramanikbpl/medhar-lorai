@@ -162,14 +162,14 @@ class MainActivity : Activity() {
                 setTextColor(Color.rgb(255, 224, 160))
             }
             val headline = TextView(this).apply {
-                text = "SJP PLAY — বিনোদনের নতুন ঠিকানা"
+                text = "SJP Entertainment — বিনোদন ও খেলাধুলা"
                 textSize = 14f
                 setTextColor(Color.WHITE)
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setPadding(0, dp(2), 0, dp(2))
             }
             val body = TextView(this).apply {
-                text = "খেলা, অনুমোদিত হাইলাইটস, বাংলা নাটক ও বিনোদন"
+                text = "বিনোদন ও খেলাধুলা সব একই প্লাটফর্মে"
                 textSize = 10f
                 setTextColor(Color.rgb(255, 232, 242))
                 maxLines = 2
@@ -177,10 +177,34 @@ class MainActivity : Activity() {
             copy.addView(label)
             copy.addView(headline)
             copy.addView(body)
+
+            val openDownload: (String) -> Unit = { url ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "ডাউনলোড লিংকটি খোলা যায়নি", Toast.LENGTH_SHORT).show()
+                }
+            }
+            val mobileDownload = TextView(this).apply {
+                text = "📱 Mobile APK ডাউনলোড"
+                textSize = 9f
+                setTextColor(Color.rgb(255, 224, 160))
+                setPadding(0, dp(4), 0, dp(2))
+                setOnClickListener { openDownload("https://github.com/sjpentertainment/sjpentertainment.github.io/releases/latest/download/sjp-entertainment-mobile.apk") }
+            }
+            val tvDownload = TextView(this).apply {
+                text = "📺 Android TV APK ডাউনলোড"
+                textSize = 9f
+                setTextColor(Color.rgb(255, 224, 160))
+                setPadding(0, dp(2), 0, dp(2))
+                setOnClickListener { openDownload("https://github.com/sjpentertainment/sjpentertainment.github.io/releases/latest/download/sjp-entertainment-android-tv.apk") }
+            }
+            copy.addView(mobileDownload)
+            copy.addView(tvDownload)
             card.addView(copy, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
             val cta = Button(this).apply {
-                text = "জানুন"
+                text = "ওয়েবসাইট"
                 textSize = 11f
                 isAllCaps = false
                 setTextColor(Color.rgb(105, 19, 62))
@@ -194,7 +218,7 @@ class MainActivity : Activity() {
 
             val openPromo = {
                 try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sjp-technologies.github.io/#sjp-play-promo")))
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sjpentertainment.github.io/")))
                 } catch (_: Exception) {
                     Toast.makeText(this, "লিংকটি খোলা যায়নি", Toast.LENGTH_SHORT).show()
                 }
