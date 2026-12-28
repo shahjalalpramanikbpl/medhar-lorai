@@ -12,8 +12,8 @@ android {
         applicationId = "com.medhar.lorai"
         minSdk = 23
         targetSdk = 35
-        versionCode = 29
-        versionName = "3.3.5"
+        versionCode = 30
+        versionName = "3.3.6"
     }
 
     signingConfigs {
