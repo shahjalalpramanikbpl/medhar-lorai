@@ -599,6 +599,15 @@ const facts=[["বিজ্ঞান","পৃথিবীর বায়ুমণ�
  ];
  for(const item of verifiedBatch03Supplement)verifiedBatch03.push(mk(item[0],item[1],item[2],item[3],item[4]));
 
+
+ // Small verified knowledge update for the December 2026 release/force-update test.
+ const releaseUpdateQuestions=[
+  ["প্রযুক্তি","IPv6 ঠিকানার দৈর্ঘ্য কত বিট?","১২৮ বিট",["৩২ বিট","৬৪ বিট","২৫৬ বিট"],"মাঝারি"],
+  ["প্রযুক্তি","দুই ধাপের পরিচয় যাচাইকরণ (2FA) ব্যবহারের প্রধান উদ্দেশ্য কী?","অ্যাকাউন্টে অতিরিক্ত নিরাপত্তার স্তর যোগ করা",["ইন্টারনেটের গতি বাড়ানো","ফাইলের আকার কমানো","ব্যাটারির আয়ু বাড়ানো"],"সহজ"],
+  ["প্রযুক্তি","TLS সাধারণত কী সুরক্ষা দেয়?","নেটওয়ার্কে তথ্য আদান-প্রদানের গোপনীয়তা ও অখণ্ডতা",["স্ক্রিনের উজ্জ্বলতা","ডেটার স্বয়ংক্রিয় ব্যাকআপ","প্রসেসরের গতি"],"মাঝারি"]
+ ];
+ for(const item of releaseUpdateQuestions)verifiedBatch03.push(mk(item[0],item[1],item[2],item[3],item[4]));
+
  for(const item of verifiedBatch03)questions.push(item);
 
  const reviewFacts=[];
